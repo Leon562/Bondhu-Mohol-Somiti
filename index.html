@@ -1,1 +1,145 @@
-# Bondhu-Mohol-Somiti
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bondhu Mohol Somiti</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4fa;font-family:Arial,sans-serif;color:#17233d}
+header{background:#101f46;color:white;padding:25px 15px;text-align:center;border-bottom:4px solid #d6ad45}
+header h2{margin:0;color:#f4d47b}
+header p{margin:8px 0 0}
+.container{max-width:700px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:15px;box-shadow:0 3px 12px #0001}
+h3{color:#142b59;margin-top:0}
+input,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #ccd3e0;font-size:16px}
+button{background:#142b59;color:white;border:0;cursor:pointer;font-weight:bold}
+.gold{background:#d6ad45;color:#14213d}
+.member{padding:12px;border:1px solid #e0e4ec;border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
+.small{font-size:13px;color:#68748b}
+.hidden{display:none}
+.stat{font-size:25px;font-weight:bold;color:#c09227}
+</style>
+</head>
+<body>
+<header>
+<h2>Bondhu Mohol Somiti</h2>
+<p>বন্ধুত্ব • ঐক্য • সঞ্চয়</p>
+</header>
+
+<div class="container">
+<div class="card" id="login">
+<h3>Admin Login</h3>
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="loginAdmin()">Login</button>
+<p class="small">প্রাথমিক পাসওয়ার্ড: BM2026</p>
+</div>
+
+<div id="dashboard" class="hidden">
+<div class="card">
+<h3>Admin Dashboard</h3>
+<p>মোট সদস্য: <span class="stat" id="total">0</span></p>
+<p>মোট টাকা: <span class="stat" id="balance">0</span> টাকা</p>
+<button onclick="logout()" class="gold">Logout</button>
+</div>
+
+<div class="card">
+<h3>সদস্য যোগ করুন</h3>
+<input id="name" placeholder="সদস্যের নাম">
+<input id="phone" placeholder="মোবাইল নম্বর">
+<button onclick="addMember()">Add Member</button>
+</div>
+
+<div class="card">
+<h3>সদস্যদের তালিকা</h3>
+<div id="members"></div>
+</div>
+
+<div class="card hidden" id="editBox">
+<h3>সদস্যের হিসাব পরিবর্তন</h3>
+<input id="editName" placeholder="নাম">
+<input id="editPhone" placeholder="মোবাইল">
+<input id="editBalance" type="number" placeholder="টাকার পরিমাণ">
+<button onclick="saveEdit()">Save Changes</button>
+<button onclick="closeEdit()" class="gold">Cancel</button>
+</div>
+</div>
+</div>
+
+<script>
+let data=JSON.parse(localStorage.getItem("somitiMembers")||"[]");
+let selected=-1;
+
+function save(){
+localStorage.setItem("somitiMembers",JSON.stringify(data));
+render();
+}
+function loginAdmin(){
+if(document.getElementById("password").value==="BM2026"){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+render();
+}else alert("Password ভুল হয়েছে");
+}
+function logout(){
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("login").classList.remove("hidden");
+}
+function addMember(){
+let name=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+if(!name)return alert("নাম লিখুন");
+data.push({name,phone,balance:0});
+document.getElementById("name").value="";
+document.getElementById("phone").value="";
+save();
+}
+function render(){
+let total=0;
+document.getElementById("members").innerHTML="";
+data.forEach((m,i)=>{
+total+=Number(m.balance)||0;
+let div=document.createElement("div");
+div.className="member";
+let info=document.createElement("div");
+let strong=document.createElement("strong");
+strong.textContent=m.name;
+let detail=document.createElement("div");
+detail.className="small";
+detail.textContent=(m.phone||"") + " | "+m.balance+" টাকা";
+info.append(strong,detail);
+let btn=document.createElement("button");
+btn.textContent="Edit";
+btn.style.width="75px";
+btn.onclick=()=>editMember(i);
+div.append(info,btn);
+document.getElementById("members").appendChild(div);
+});
+document.getElementById("total").textContent=data.length;
+document.getElementById("balance").textContent=total;
+}
+function editMember(i){
+selected=i;
+let m=data[i];
+document.getElementById("editName").value=m.name;
+document.getElementById("editPhone").value=m.phone;
+document.getElementById("editBalance").value=m.balance;
+document.getElementById("editBox").classList.remove("hidden");
+}
+function saveEdit(){
+if(selected<0)return;
+data[selected].name=document.getElementById("editName").value;
+data[selected].phone=document.getElementById("editPhone").value;
+data[selected].balance=Number(document.getElementById("editBalance").value)||0;
+save();
+closeEdit();
+}
+function closeEdit(){
+document.getElementById("editBox").classList.add("hidden");
+}
+render();
+</script>
+</body>
+</html>
